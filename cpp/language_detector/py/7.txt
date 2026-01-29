@@ -1,0 +1,114 @@
+import json
+import getpass
+from cryptography.fernet import Fernet
+import base64
+
+class PasswordManager:
+    def __init__(self, master_password):
+        self.master_password = master_password
+        self.key = self.generate_key()
+        self.filename = "passwords.encrypted"
+        self.passwords = self.load_passwords()
+
+    def generate_key(self):
+        # Simple key derivation from master password
+        key_material = self.master_password.encode() * 4
+        return base64.urlsafe_b64encode(key_material[:32])
+
+    def encrypt(self, data):
+        fernet = Fernet(self.key)
+        return fernet.encrypt(data.encode())
+
+    def decrypt(self, encrypted_data):
+        fernet = Fernet(self.key)
+        return fernet.decrypt(encrypted_data).decode()
+
+    def load_passwords(self):
+        try:
+            with open(self.filename, 'rb') as f:
+                encrypted_data = f.read()
+                decrypted_json = self.decrypt(encrypted_data)
+                return json.loads(decrypted_json)
+        except (FileNotFoundError, Exception):
+            return {}
+
+    def save_passwords(self):
+        encrypted_data = self.encrypt(json.dumps(self.passwords))
+        with open(self.filename, 'wb') as f:
+            f.write(encrypted_data)
+
+    def add_password(self, service, username, password):
+        self.passwords[service] = {
+            'username': username,
+            'password': password
+        }
+        self.save_passwords()
+        print(f"Password for {service} saved successfully!")
+
+    def get_password(self, service):
+        if service in self.passwords:
+            return self.passwords[service]
+        return None
+
+    def list_services(self):
+        return list(self.passwords.keys())
+
+    def generate_strong_password(self, length=16):
+        import secrets
+        import string
+        alphabet = string.ascii_letters + string.digits + string.punctuation
+        return ''.join(secrets.choice(alphabet) for _ in range(length))
+
+def main():
+    print("=== PASSWORD MANAGER ===")
+    master_pwd = getpass.getpass("Enter master password: ")
+
+    manager = PasswordManager(master_pwd)
+
+    while True:
+        print("\n1. Add new password")
+        print("2. Retrieve password")
+        print("3. List all services")
+        print("4. Generate strong password")
+        print("5. Exit")
+
+        choice = input("Choose option: ")
+
+        if choice == "1":
+            service = input("Service name: ")
+            username = input("Username: ")
+            password = getpass.getpass("Password: ")
+            manager.add_password(service, username, password)
+
+        elif choice == "2":
+            service = input("Service name: ")
+            credentials = manager.get_password(service)
+            if credentials:
+                print(f"\nService: {service}")
+                print(f"Username: {credentials['username']}")
+                print(f"Password: {credentials['password']}")
+            else:
+                print("Service not found!")
+
+        elif choice == "3":
+            services = manager.list_services()
+            if services:
+                print("\nStored services:")
+                for service in services:
+                    print(f"  - {service}")
+            else:
+                print("No passwords stored yet!")
+
+        elif choice == "4":
+            strong_pwd = manager.generate_strong_password()
+            print(f"Generated password: {strong_pwd}")
+
+        elif choice == "5":
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid option!")
+
+if __name__ == "__main__":
+    main()

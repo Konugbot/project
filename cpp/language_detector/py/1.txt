@@ -1,0 +1,23 @@
+def calculate_sum(numbers):
+    """Calculate the sum of numbers in a list"""
+    total = 0
+    for num in numbers:
+        total += num
+    return total
+
+class Calculator:
+    def __init__(self):
+        self.result = 0
+
+    def add(self, x, y):
+        self.result = x + y
+        return self.result
+
+    def subtract(self, x, y):
+        return x - y
+
+if __name__ == "__main__":
+    calc = Calculator()
+    numbers = [1, 2, 3, 4, 5]
+    print(f"Sum: {calculate_sum(numbers)}")
+    print(f"Addition: {calc.add(10, 5)}")

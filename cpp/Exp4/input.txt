@@ -1,0 +1,4 @@
+int a = 5, b = 10;
+double x = 2.5;
+int c = a + b * 2;
+x = x / 2 + 1;
