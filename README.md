@@ -38,7 +38,6 @@ A
 
 # Требования к сборке
 
-* Компилятор C (gcc)
 * Библиотека pthread
 * ОС Linux или аналогичная с поддержкой POSIX
 
@@ -48,7 +47,6 @@ gcc -o thread_app comments.c -lpthread
 
 # Запуск
 
-bash
 ./thread_app
 
 # Примечания
