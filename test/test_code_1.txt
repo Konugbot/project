@@ -1,0 +1,24 @@
+import java.util.Scanner;
+
+public class TicTacToe {
+    private static char[][] board = new char[3][3];
+    private static char currentPlayer = 'X';
+    private static boolean gameWon = false;
+
+    public static void main(String[] args) {
+        initializeBoard();
+        printBoard();
+
+        while (!gameWon) {
+            makeMove();
+            printBoard();
+            checkForWin();
+            switchPlayer();
+        }
+
+        if (gameWon) {
+            System.out.println("Player " + currentPlayer + " wins!");
+        } else {
+            System.out.println("It's a draw!");
+        }
+    }

@@ -1,0 +1,76 @@
+class BudgetTracker:
+    def __init__(self):
+        self.transactions = []
+        self.categories = {
+            'income': ['salary', 'freelance', 'investment', 'gift'],
+            'expense': ['food', 'transport', 'entertainment', 'utilities', 'shopping']
+        }
+
+    def add_transaction(self, amount, category, description, is_income=False):
+        transaction_type = 'income' if is_income else 'expense'
+
+        if category not in self.categories[transaction_type]:
+            print(f"Warning: Category '{category}' not in predefined categories")
+
+        transaction = {
+            'amount': amount,
+            'category': category,
+            'description': description,
+            'type': transaction_type,
+            'date': datetime.now().strftime('%Y-%m-%d %H:%M')
+        }
+        self.transactions.append(transaction)
+        print(f"Transaction added: {description} - ${amount}")
+
+    def get_balance(self):
+        income = sum(t['amount'] for t in self.transactions if t['type'] == 'income')
+        expenses = sum(t['amount'] for t in self.transactions if t['type'] == 'expense')
+        return income - expenses
+
+    def get_category_spending(self):
+        spending = {}
+        for transaction in self.transactions:
+            if transaction['type'] == 'expense':
+                category = transaction['category']
+                spending[category] = spending.get(category, 0) + transaction['amount']
+        return spending
+
+    def generate_report(self, period='month'):
+        balance = self.get_balance()
+        spending = self.get_category_spending()
+
+        print("\n=== BUDGET REPORT ===")
+        print(f"Current Balance: ${balance:.2f}")
+
+        if spending:
+            print("\nCategory Spending:")
+            for category, amount in spending.items():
+                print(f"  {category.title()}: ${amount:.2f}")
+
+        print(f"\nTotal Transactions: {len(self.transactions)}")
+        print(f"Income Transactions: {sum(1 for t in self.transactions if t['type'] == 'income')}")
+        print(f"Expense Transactions: {sum(1 for t in self.transactions if t['type'] == 'expense')}")
+
+    def show_recent_transactions(self, limit=5):
+        recent = self.transactions[-limit:]
+        print(f"\nLast {limit} Transactions:")
+        for transaction in reversed(recent):
+            sign = '+' if transaction['type'] == 'income' else '-'
+            print(f"{transaction['date']} {sign}${transaction['amount']} "
+                  f"({transaction['category']}) - {transaction['description']}")
+
+def main():
+    tracker = BudgetTracker()
+
+    # Sample data
+    tracker.add_transaction(3000, 'salary', 'Monthly salary', True)
+    tracker.add_transaction(150, 'food', 'Groceries')
+    tracker.add_transaction(50, 'transport', 'Gas')
+    tracker.add_transaction(200, 'entertainment', 'Concert tickets')
+    tracker.add_transaction(500, 'freelance', 'Web development project', True)
+
+    tracker.generate_report()
+    tracker.show_recent_transactions()
+
+if __name__ == "__main__":
+    main()

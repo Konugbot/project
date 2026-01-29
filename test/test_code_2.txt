@@ -1,0 +1,20 @@
+public class Day10
+{
+     // get the alphabet
+     public static String getAlphabet()
+     {
+        String alphabet ="";
+        // upper case
+        for(char value = 'A'; value <= 'Z'; value++)
+        {
+            alphabet += value;
+        }
+        // lower case
+        for(char value = 'a'; value <= 'z'; value++)
+        {
+            alphabet += value;
+        }
+
+        // return the alphabet
+        return alphabet;
+     }

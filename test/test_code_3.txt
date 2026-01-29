@@ -1,0 +1,15 @@
+def process_data(data):
+    results = []
+    for item in data:
+        if item is not None:
+            try:
+                processed = item * 2
+                results.append(processed)
+            except Exception as e:
+                print(f"Error processing {item}: {e}")
+    return results
+
+with open('data.txt', 'r') as file:
+    content = file.read()
+    processed = process_data(content.split())
+    print(f"Processed {len(processed)} items")

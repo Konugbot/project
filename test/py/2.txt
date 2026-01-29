@@ -1,0 +1,73 @@
+import random
+import time
+from dataclasses import dataclass
+from typing import List, Dict
+from enum import Enum
+
+class OrderType(Enum):
+    BUY = "BUY"
+    SELL = "SELL"
+
+@dataclass
+class Order:
+    order_id: int
+    type: OrderType
+    price: float
+    quantity: int
+    timestamp: float
+
+class StockExchange:
+    def __init__(self, initial_price: float = 100.0):
+        self.current_price = initial_price
+        self.orders: List[Order] = []
+        self.order_id_counter = 0
+        self.transaction_history = []
+        self.volatility = 0.02
+
+    def place_order(self, order_type: OrderType, quantity: int, price: float = None) -> int:
+        if price is None:
+            price = self.current_price * (1 + random.uniform(-0.1, 0.1))
+
+        order = Order(self.order_id_counter, order_type, price, quantity, time.time())
+        self.orders.append(order)
+        self.order_id_counter += 1
+        self._match_orders()
+        return order.order_id
+
+    def _match_orders(self):
+        buy_orders = [o for o in self.orders if o.type == OrderType.BUY]
+        sell_orders = [o for o in self.orders if o.type == OrderType.SELL]
+
+        for buy in sorted(buy_orders, key=lambda x: x.price, reverse=True):
+            for sell in sorted(sell_orders, key=lambda x: x.price):
+                if buy.price >= sell.price and buy.quantity > 0 and sell.quantity > 0:
+                    trade_qty = min(buy.quantity, sell.quantity)
+                    trade_price = (buy.price + sell.price) / 2
+
+                    self.transaction_history.append({
+                        'price': trade_price,
+                        'quantity': trade_qty,
+                        'timestamp': time.time()
+                    })
+
+                    buy.quantity -= trade_qty
+                    sell.quantity -= trade_qty
+                    self.current_price = trade_price
+
+        self.orders = [o for o in self.orders if o.quantity > 0]
+
+    def simulate_market_movement(self):
+        change = random.uniform(-self.volatility, self.volatility)
+        self.current_price *= (1 + change)
+        return self.current_price
+
+# Пример использования
+if __name__ == "__main__":
+    exchange = StockExchange()
+
+    for i in range(10):
+        exchange.place_order(OrderType.BUY, random.randint(1, 100))
+        exchange.place_order(OrderType.SELL, random.randint(1, 100))
+        exchange.simulate_market_movement()
+        print(f"Цена: {exchange.current_price:.2f}, Ордеров: {len(exchange.orders)}")
+        time.sleep(0.5)
